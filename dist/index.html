@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHER DETAIL LAB — Precision Detailing for Modern Machines</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.0.42/dist/lenis.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#030405',
+                        deep: '#05070B',
+                        sapphire: '#0E2A47',
+                        sapphireLight: '#1B365D',
+                        cyan: '#7CC4FF',
+                        cyanDark: '#4A9FD4',
+                    },
+                    fontFamily: {
+                        syne: ['Syne', 'sans-serif'],
+                        space: ['Space Grotesk', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: auto;
+        }
+
+        body {
+            background: #030405;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        .cursor-spotlight {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(124, 196, 255, 0.06) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s;
+            mix-blend-mode: screen;
+        }
+
+        .cursor-dot {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(124, 196, 255, 0.8);
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease;
+        }
+
+        /* Engineering Grid Background */
+        .engineering-grid {
+            background-image: 
+                linear-gradient(rgba(124, 196, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(124, 196, 255, 0.03) 1px, transparent 1px);
+            background-size: 80px 80px;
+        }
+
+        /* Frosted Glass Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 40px rgba(14, 42, 71, 0.1);
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(124, 196, 255, 0.2);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 0 60px rgba(14, 42, 71, 0.2), 0 0 120px rgba(124, 196, 255, 0.05);
+            transform: translateY(-2px);
+        }
+
+        /* Pill Badge */
+        .pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+        }
+
+        .pill-badge .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #7CC4FF;
+            box-shadow: 0 0 8px rgba(124, 196, 255, 0.6);
+        }
+
+        /* Capsule Button */
+        .capsule-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 100px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #fff;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            text-decoration: none;
+            cursor: none;
+        }
+
+        .capsule-btn:hover {
+            background: rgba(124, 196, 255, 0.1);
+            border-color: rgba(124, 196, 255, 0.3);
+            box-shadow: 0 0 30px rgba(124, 196, 255, 0.1);
+        }
+
+        .capsule-btn.primary {
+            background: linear-gradient(135deg, rgba(124, 196, 255, 0.15), rgba(14, 42, 71, 0.3));
+            border-color: rgba(124, 196, 255, 0.3);
+        }
+
+        .capsule-btn.primary:hover {
+            background: linear-gradient(135deg, rgba(124, 196, 255, 0.25), rgba(14, 42, 71, 0.4));
+            box-shadow: 0 0 40px rgba(124, 196, 255, 0.15);
+        }
+
+        .capsule-btn .arrow {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .capsule-btn:hover .arrow {
+            background: rgba(124, 196, 255, 0.2);
+        }
+
+        /* Corner Crosses */
+        .corner-cross {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            opacity: 0.3;
+        }
+
+        .corner-cross::before,
+        .corner-cross::after {
+            content: '';
+            position: absolute;
+            background: rgba(124, 196, 255, 0.5);
+        }
+
+        .corner-cross::before {
+            width: 1px;
+            height: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .corner-cross::after {
+            width: 100%;
+            height: 1px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* Marquee */
+        .marquee-track {
+            display: flex;
+            animation: marquee 30s linear infinite;
+            width: max-content;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Hero Title Gradient */
+        .hero-title-gradient {
+            background: linear-gradient(180deg, #ffffff 0%, #7CC4FF 50%, rgba(124, 196, 255, 0.3) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Three.js Canvas */
+        #hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        /* Before/After Slider */
+        .ba-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .ba-container img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .ba-before {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .ba-slider-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: rgba(124, 196, 255, 0.8);
+            box-shadow: 0 0 10px rgba(124, 196, 255, 0.4);
+            z-index: 10;
+            cursor: ew-resize;
+        }
+
+        .ba-slider-handle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(124, 196, 255, 0.2);
+            border: 2px solid rgba(124, 196, 255, 0.6);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: ew-resize;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            height: 3px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 100px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #7CC4FF, #4A9FD4);
+            border-radius: 100px;
+            transition: width 1s ease;
+        }
+
+        /* Status Log */
+        .status-log {
+            font-family: 'Space Grotesk', monospace;
+            font-size: 11px;
+            color: rgba(124, 196, 255, 0.7);
+            line-height: 1.8;
+        }
+
+        .status-log .active {
+            color: #7CC4FF;
+        }
+
+        .status-log .done {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Section Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            filter: blur(10px);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0);
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        /* Floating Widget */
+        .floating-widget {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 16px 20px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        /* Service Card Tilt */
+        .service-card {
+            transition: transform 0.3s ease;
+            transform-style: preserve-3d;
+        }
+
+        /* Nav */
+        .nav-link {
+            position: relative;
+            color: rgba(255, 255, 255, 0.6);
+            transition: color 0.3s ease;
+            font-size: 14px;
+        }
+
+        .nav-link:hover {
+            color: #fff;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: #7CC4FF;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #030405;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(124, 196, 255, 0.2);
+            border-radius: 100px;
+        }
+
+        /* Performance Graph */
+        .graph-line {
+            stroke-dasharray: 200;
+            stroke-dashoffset: 200;
+            animation: drawLine 2s ease forwards;
+        }
+
+        @keyframes drawLine {
+            to { stroke-dashoffset: 0; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem !important;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .bento-grid {
+                grid-template-columns: 1fr !important;
+            }
+            
+            .cursor-spotlight,
+            .cursor-dot {
+                display: none;
+            }
+            
+            body {
+                cursor: auto;
+            }
+        }
+
+        @media (max-width: 1024px) and (min-width: 769px) {
+            .hero-title {
+                font-size: 3.5rem !important;
+            }
+        }
+
+        /* Sapphire glow effect */
+        .sapphire-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(14, 42, 71, 0.4) 0%, transparent 70%);
+            pointer-events: none;
+            filter: blur(60px);
+        }
+
+        /* Image overlay */
+        .img-overlay {
+            position: relative;
+        }
+
+        .img-overlay::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(14, 42, 71, 0.6) 0%, rgba(3, 4, 5, 0.8) 100%);
+            border-radius: inherit;
+        }
+
+        .img-overlay img {
+            filter: saturate(0.6) brightness(0.7);
+        }
+
+        /* Magnetic button */
+        .magnetic-btn {
+            transition: transform 0.2s ease;
+        }
+
+        /* Booking form */
+        .booking-input {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 14px 18px;
+            color: #fff;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .booking-input:focus {
+            border-color: rgba(124, 196, 255, 0.3);
+            box-shadow: 0 0 20px rgba(124, 196, 255, 0.05);
+        }
+
+        .booking-input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body class="engineering-grid">
+    <!-- Custom Cursor -->
+    <div class="cursor-spotlight" id="cursorSpotlight"></div>
+    <div class="cursor-dot" id="cursorDot"></div>
+
+    <!-- FIXED NAVBAR -->
+    <nav class="fixed top-0 left-0 right-0 z-50 px-6 py-4" id="navbar">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2 text-white font-syne font-bold text-lg tracking-tight">
+                <span class="text-cyan">✦</span> AETHER
+            </a>
+            <div class="nav-links hidden md:flex items-center gap-8">
+                <a href="#services" class="nav-link font-inter">Услуги</a>
+                <a href="#philosophy" class="nav-link font-inter">Философия</a>
+                <a href="#process" class="nav-link font-inter">Процесс</a>
+                <a href="#cases" class="nav-link font-inter">Кейсы</a>
+                <a href="#contact" class="nav-link font-inter">Контакты</a>
+            </div>
+            <a href="#booking" class="capsule-btn primary magnetic-btn">
+                <span>Забронировать</span>
+                <span class="arrow">↗</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="relative h-screen flex items-center justify-center overflow-hidden" id="hero">
+        <canvas id="hero-canvas"></canvas>
+        
+        <!-- Sapphire Glow -->
+        <div class="sapphire-glow" style="top: 20%; left: 30%;"></div>
+        <div class="sapphire-glow" style="bottom: 10%; right: 20%; opacity: 0.5;"></div>
+
+        <!-- Hero Content -->
+        <div class="relative z-10 max-w-7xl mx-auto px-6 w-full">
+            <div class="max-w-4xl">
+                <div class="pill-badge mb-8 reveal">
+                    <span class="dot"></span>
+                    <span>MOLECULAR PROTECTION STUDIO</span>
+                </div>
+                
+                <h1 class="hero-title font-syne font-bold text-5xl md:text-6xl lg:text-7xl leading-[0.95] tracking-[-0.03em] mb-6 reveal">
+                    <span class="hero-title-gradient">PRECISION DETAILING</span><br>
+                    <span class="text-white/80">FOR MODERN</span><br>
+                    <span class="text-white/40">MACHINES</span>
+                </h1>
+
+                <p class="font-inter text-base md:text-lg text-white/50 max-w-xl mb-10 reveal" style="line-height: 1.7;">
+                    Инженерия чистоты и защита формы. Молекулярная керамика, полиуретановая броня и крио-детейлинг для гиперкаров и люкс-автомобилей.
+                </p>
+
+                <div class="flex flex-wrap gap-4 mb-16 reveal">
+                    <a href="#services" class="capsule-btn primary magnetic-btn">
+                        <span>Enter the Lab</span>
+                        <span class="arrow">↗</span>
+                    </a>
+                    <a href="#modules" class="capsule-btn magnetic-btn">
+                        <span>Смотреть модули</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Floating Widgets -->
+            <div class="absolute top-1/4 right-6 lg:right-12 flex flex-col gap-4 reveal">
+                <div class="floating-widget">
+                    <div class="text-xs text-white/40 font-inter mb-1">PROTECTED</div>
+                    <div class="text-2xl font-syne font-bold text-white">+1,450</div>
+                    <div class="text-xs text-cyan/70">Hypercars</div>
+                </div>
+                <div class="floating-widget">
+                    <div class="text-xs text-white/40 font-inter mb-1">GLOSS UNITS</div>
+                    <div class="text-2xl font-syne font-bold text-white">98.6%</div>
+                    <div class="text-xs text-cyan/70">Reflection</div>
+                </div>
+                <div class="floating-widget">
+                    <div class="text-xs text-white/40 font-inter mb-2">HYDROPHOBIC</div>
+                    <svg width="120" height="40" viewBox="0 0 120 40">
+                        <path class="graph-line" d="M0,35 Q20,30 30,25 T60,15 T90,8 T120,5" fill="none" stroke="#7CC4FF" stroke-width="2" opacity="0.8"/>
+                        <path d="M0,35 Q20,30 30,25 T60,15 T90,8 T120,5 L120,40 L0,40 Z" fill="url(#graphGrad)" opacity="0.1"/>
+                        <defs>
+                            <linearGradient id="graphGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#7CC4FF"/>
+                                <stop offset="100%" stop-color="transparent"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="text-xs text-cyan/70 font-space">115° Contact Angle</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Marquee -->
+        <div class="absolute bottom-0 left-0 right-0 py-6 border-t border-white/5 overflow-hidden">
+            <div class="marquee-track">
+                <div class="flex items-center gap-12 px-6 text-white/20 font-space font-medium text-sm tracking-wider">
+                    <span>PORSCHE</span><span>·</span>
+                    <span>LAMBORGHINI</span><span>·</span>
+                    <span>MCLAREN</span><span>·</span>
+                    <span>AMG</span><span>·</span>
+                    <span>AUDI RS</span><span>·</span>
+                    <span>BMW M</span><span>·</span>
+                    <span>FERRARI</span><span>·</span>
+                    <span>TESLA PLAID</span><span>·</span>
+                    <span>ASTON MARTIN</span><span>·</span>
+                    <span>BENTLEY</span><span>·</span>
+                    <span>ROLLS ROYCE</span><span>·</span>
+                    <span>PAGANI</span><span>·</span>
+                </div>
+                <div class="flex items-center gap-12 px-6 text-white/20 font-space font-medium text-sm tracking-wider">
+                    <span>PORSCHE</span><span>·</span>
+                    <span>LAMBORGHINI</span><span>·</span>
+                    <span>MCLAREN</span><span>·</span>
+                    <span>AMG</span><span>·</span>
+                    <span>AUDI RS</span><span>·</span>
+                    <span>BMW M</span><span>·</span>
+                    <span>FERRARI</span><span>·</span>
+                    <span>TESLA PLAID</span><span>·</span>
+                    <span>ASTON MARTIN</span><span>·</span>
+                    <span>BENTLEY</span><span>·</span>
+                    <span>ROLLS ROYCE</span><span>·</span>
+                    <span>PAGANI</span><span>·</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHAT IS AETHER LAB? -->
+    <section class="relative py-32 px-6" id="philosophy">
+        <div class="max-w-7xl mx-auto">
+            <!-- Corner Crosses -->
+            <div class="corner-cross" style="top: 0; left: 0;"></div>
+            <div class="corner-cross" style="top: 0; right: 0;"></div>
+            <div class="corner-cross" style="bottom: 0; left: 0;"></div>
+            <div class="corner-cross" style="bottom: 0; right: 0;"></div>
+
+            <div class="pill-badge mb-6 reveal">
+                <span>⬡</span>
+                <span>PHILOSOPHY</span>
+            </div>
+
+            <h2 class="font-syne font-bold text-4xl md:text-5xl lg:text-6xl tracking-[-0.03em] text-white mb-4 reveal">
+                What is Aether Lab?
+            </h2>
+            <p class="font-inter text-white/40 text-lg max-w-2xl mb-16 reveal">
+                Три столпа молекулярной инженерии, объединённые в единую систему защиты и восстановления.
+            </p>
+
+            <!-- Bento Grid -->
+            <div class="bento-grid grid grid-cols-1 md:grid-cols-3 gap-4" style="grid-template-columns: repeat(3, 1fr);">
+                <!-- Card 1 -->
+                <div class="glass-card rounded-2xl p-8 reveal">
+                    <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mb-6">
+                        <i data-lucide="shield-check" class="w-6 h-6 text-cyan/70"></i>
+                    </div>
+                    <h3 class="font-space font-semibold text-xl text-white mb-3">Sterile Cleanroom 6500K</h3>
+                    <p class="font-inter text-sm text-white/40 leading-relaxed mb-6">
+                        Изолированное пространство с контролируемой температурой и освещением 6500K для выявления мельчайших дефектов ЛКП.
+                    </p>
+                    <div class="flex items-center gap-2">
+                        <span class="pill-badge text-[10px]"><span class="dot"></span> 6500K</span>
+                        <span class="pill-badge text-[10px]"><span class="dot"></span> ISO 14644</span>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="glass-card rounded-2xl p-8 reveal">
+                    <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mb-6">
+                        <i data-lucide="atom" class="w-6 h-6 text-cyan/70"></i>
+                    </div>
+                    <h3 class="font-space font-semibold text-xl text-white mb-3">Molecular 10H Matrix</h3>
+                    <p class="font-inter text-sm text-white/40 leading-relaxed mb-6">
+                        Керамическое покрытие с молекулярной решёткой 10H, формирующее кристаллический барьер на уровне SiO₂-связей.
+                    </p>
+                    <div class="flex items-center gap-2">
+                        <span class="pill-badge text-[10px]"><span class="dot"></span> SiO₂</span>
+                        <span class="pill-badge text-[10px]"><span class="dot"></span> 10H</span>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="glass-card rounded-2xl p-8 reveal">
+                    <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mb-6">
+                        <i data-lucide="scan-line" class="w-6 h-6 text-cyan/70"></i>
+                    </div>
+                    <h3 class="font-space font-semibold text-xl text-white mb-3">Digital Paint Passport</h3>
+                    <p class="font-inter text-sm text-white/40 leading-relaxed mb-6">
+                        Цифровой паспорт ЛКП с микронным логированием каждой зоны. Полный контроль толщины и истории воздействий.
+                    </p>
+                    <div class="flex items-center gap-2">
+                        <span class="pill-badge text-[10px]"><span class="dot"></span> μM Log</span>
+                        <span class="pill-badge text-[10px]"><span class="dot"></span> NFC</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SPOTLIGHT SECTION -->
+    <section class="relative py-32 px-6 overflow-hidden" id="spotlight">
+        <div class="sapphire-glow" style="top: 50%; left: 50%; transform: translate(-50%, -50%); width: 800px; height: 800px;"></div>
+        
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <!-- Left: Image + Glass Card -->
+                <div class="relative reveal">
+                    <div class="relative rounded-2xl overflow-hidden img-overlay" style="aspect-ratio: 4/3;">
+                        <img src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=800&q=80" 
+                             alt="Luxury dark car" 
+                             class="w-full h-full object-cover"
+                             onerror="this.style.background='linear-gradient(135deg, #0E2A47, #030405)'; this.style.display='block'; this.style.height='100%';">
+                    </div>
+                    
+                    <!-- Floating Glass Card -->
+                    <div class="absolute -bottom-6 -right-6 lg:right-8 glass-card rounded-2xl p-6 max-w-[240px]">
+                        <div class="text-xs text-white/40 font-inter mb-3">PERFORMANCE</div>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-white/60">Depth Black</span>
+                                <span class="text-sm font-space text-cyan font-bold">+42%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-bar-fill" style="width: 85%;"></div>
+                            </div>
+                            <div class="flex justify-between items-center mt-3">
+                                <span class="text-sm text-white/60">Reagent Shield</span>
+                                <span class="text-sm font-space text-cyan font-bold">100%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-bar-fill" style="width: 100%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Text -->
+                <div class="reveal">
+                    <div class="pill-badge mb-6">
+                        <span class="dot"></span>
+                        <span>SMART PROTECTION</span>
+                    </div>
+                    <h2 class="font-syne font-bold text-4xl md:text-5xl tracking-[-0.03em] text-white mb-6 leading-[1.05]">
+                        Smart Protection<br>for Modern<br><span class="text-white/40">Machines</span>
+                    </h2>
+                    <p class="font-inter text-white/40 text-base leading-relaxed mb-8 max-w-md">
+                        Каждый автомобиль проходит 47-точечную диагностику с цифровым логированием. Результат — защита, которая работает на молекулярном уровне.
+                    </p>
+                    <a href="#" class="capsule-btn primary magnetic-btn">
+                        <span>View Platform</span>
+                        <span class="arrow">↗</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="relative py-32 px-6" id="process">
+        <div class="max-w-7xl mx-auto">
+            <div class="corner-cross" style="top: 0; left: 0;"></div>
+            <div class="corner-cross" style="top: 0; right: 0;"></div>
+
+            <div class="pill-badge mb-6 reveal">
+                <span>⚙</span>
+                <span>CHOOSE · SCAN · CORRECT · PROTECT</span>
+            </div>
+
+            <h2 class="font-syne font-bold text-4xl md:text-5xl lg:text-6xl tracking-[-0.03em] text-white mb-16 reveal">
+                How It Works
+            </h2>
+
+            <!-- 4 Step Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Step 01 -->
+                <div class="glass-card rounded-2xl p-6 reveal" style="min-height: 380px;">
+                    <div class="text-cyan/50 font-space text-xs mb-4">01</div>
+                    <h3 class="font-space font-semibold text-lg text-white mb-2">Диагностика</h3>
+                    <p class="font-inter text-xs text-white/40 mb-6">Замер ЛКП в μм по 47 точкам</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-white/50">Капот</span>
+                            <span class="text-xs font-space text-cyan">142 μm</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-bar-fill" style="width: 71%;"></div></div>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-white/50">Крыша</span>
+                            <span class="text-xs font-space text-cyan">138 μm</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-bar-fill" style="width: 69%;"></div></div>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-white/50">Двери</span>
+                            <span class="text-xs font-space text-cyan">135 μm</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-bar-fill" style="width: 67%;"></div></div>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-white/50">Бампер</span>
+                            <span class="text-xs font-space text-cyan">128 μm</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-bar-fill" style="width: 64%;"></div></div>
+                    </div>
+                </div>
+
+                <!-- Step 02 -->
+                <div class="glass-card rounded-2xl p-6 reveal" style="min-height: 380px;">
+                    <div class="text-cyan/50 font-space text-xs mb-4">02</div>
+                    <h3 class="font-space font-semibold text-lg text-white mb-2">Деконтаминация</h3>
+                    <p class="font-inter text-xs text-white/40 mb-6">Удаление вкраплений и коррекция</p>
+                    
+                    <div class="status-log">
+                        <div class="done">[✓] Clay bar treatment</div>
+                        <div class="done">[✓] Iron remover fallout</div>
+                        <div class="done">[✓] Tar dissolution</div>
+                        <div class="active">[→] 3-stage correction</div>
+                        <div class="text-white/20">[ ] Finishing polish</div>
+                        <div class="text-white/20">[ ] IPA wipe-down</div>
+                    </div>
+
+                    <div class="mt-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs text-white/50">Progress</span>
+                            <span class="text-xs font-space text-cyan">67%</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-bar-fill" style="width: 67%;"></div></div>
+                    </div>
+                </div>
+
+                <!-- Step 03 -->
+                <div class="glass-card rounded-2xl p-6 reveal" style="min-height: 380px;">
+                    <div class="text-cyan/50 font-space text-xs mb-4">03</div>
+                    <h3 class="font-space font-semibold text-lg text-white mb-2">Нанесение защиты</h3>
+                    <p class="font-inter text-xs text-white/40 mb-6">Молекулярное связывание слоёв</p>
+                    
+                    <div class="space-y-3 mt-4">
+                        <div class="flex items-center gap-3 p-3 rounded-lg bg-white/[0.02] border border-white/5">
+                            <div class="w-2 h-2 rounded-full bg-cyan/60"></div>
+                            <div>
+                                <div class="text-xs text-white/70">Base Layer — SiO₂</div>
+                                <div class="text-[10px] text-white/30">2h curing @ 60°C</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 rounded-lg bg-white/[0.02] border border-white/5">
+                            <div class="w-2 h-2 rounded-full bg-cyan/60"></div>
+                            <div>
+                                <div class="text-xs text-white/70">Top Layer — Graphene</div>
+                                <div class="text-[10px] text-white/30">IR cure 45min</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 rounded-lg bg-white/[0.02] border border-white/5">
+                            <div class="w-2 h-2 rounded-full bg-cyan/40"></div>
+                            <div>
+                                <div class="text-xs text-white/70">Hydrophobic Seal</div>
+                                <div class="text-[10px] text-white/30">Contact angle 115°</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 04 -->
+                <div class="glass-card rounded-2xl p-6 reveal" style="min-height: 380px;">
+                    <div class="text-cyan/50 font-space text-xs mb-4">04</div>
+                    <h3 class="font-space font-semibold text-lg text-white mb-2">Контроль качества</h3>
+                    <p class="font-inter text-xs text-white/40 mb-6">ИК-сушка и финальная инспекция</p>
+                    
+                    <div class="status-log">
+                        <div class="done">[✓] IR drying — 80°C / 30min</div>
+                        <div class="done">[✓] Thickness re-check</div>
+                        <div class="done">[✓] Gloss meter — 98.6 GU</div>
+                        <div class="done">[✓] Water bead test — 115°</div>
+                        <div class="active">[✓] Digital passport updated</div>
+                        <div class="active">[✓] NFC tag activated</div>
+                    </div>
+
+                    <div class="mt-6 flex items-center gap-2">
+                        <div class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
+                        <span class="text-xs text-green-400/80 font-space">COMPLETE</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CORE MODULES / SERVICES -->
+    <section class="relative py-32 px-6" id="modules">
+        <div class="max-w-7xl mx-auto">
+            <div class="corner-cross" style="top: 0; left: 0;"></div>
+            <div class="corner-cross" style="top: 0; right: 0;"></div>
+            <div class="corner-cross" style="bottom: 0; left: 0;"></div>
+            <div class="corner-cross" style="bottom: 0; right: 0;"></div>
+
+            <div class="pill-badge mb-6 reveal">
+                <span>✦</span>
+                <span>MODULES</span>
+            </div>
+
+            <h2 class="font-syne font-bold text-4xl md:text-5xl lg:text-6xl tracking-[-0.03em] text-white mb-16 reveal">
+                Core Modules
+            </h2>
+
+            <!-- Services Bento Grid -->
+            <div class="bento-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-16">
+                <!-- Service 1 -->
+                <div class="glass-card service-card rounded-2xl p-8 reveal">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center">
+                            <i data-lucide="shield" class="w-5 h-5 text-cyan/70"></i>
+                        </div>
+                        <div class="flex gap-2">
+                            <span class="pill-badge text-[9px]">SiO2</span>
+                            <span class="pill-badge text-[9px]">10H</span>
+                        </div>
+                    </div>
+                    <h3 class="font-space font-semibold text-xl text-white mb-3">Ceramic 10H & Graphene</h3>
+                    <p class="font-inter text-sm text-white/40 leading-relaxed">
+                        Молекулярная керамика и графеновое покрытие. Кристаллическая решётка с твёрдостью 10H и гидрофобностью 115°.
+                    </p>
+                    <div class="mt-6 pt-4 border-t border-white/5">
+                        <span class="text-xs text-cyan/60 font-space">from €890</span>
+                    </div>
+                </div>
+
+                <!-- Service 2 -->
+                <div class="glass-card service-card rounded-2xl p-8 reveal">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center">
+                            <i data-lucide="layers" class="w-5 h-5 text-cyan/70"></i>
+                        </div>
+                        <div class="flex gap-2">
+                            <span class="pill-badge text-[9px]">200μm</span>
+                            <span class="pill-badge text-[9px]">TPU</span>
+                        </div>
+                    </div>
+                    <h3 class="font-space font-semibold text-xl text-white mb-3">Full PPF Armor</h3>
+                    <p class="font-inter text-sm text-white/40 leading-relaxed">
+                        Невидимая полиуретановая броня 200μm без видимых краёв. Самовосстановление при нагреве, защита от сколов.
+                    </p>
+                    <div class="mt-6 pt-4 border-t border-white/5">
+                        <span class="text-xs text-cyan/60 font-space">from €3,200</span>
+                    </div>
+                </div>
+
+                <!-- Service 3 -->
+                <div class="glass-card service-card rounded-2xl p-8 reveal">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center">
+                            <i data-lucide="gauge" class="w-5 h-5 text-cyan/70"></i>
+                        </div>
+                        <div class="flex gap-2">
+                            <span class="pill-badge text-[9px]">3-Stage</span>
+                            <span class="pill-badge text-[9px]">μm</span>
+                        </div>
+                    </div>
+                    <h3 class="font-space font-semibold text-xl text-white mb-3">Multi-Stage Paint Correction</h3>
+                    <p class="font-inter text-sm text-white/40 leading-relaxed">
+                        Абразивная полировка под контролем толщиномера. 3 стадии: cut, polish, finish. Удаление до 95% дефектов.
+                    </p>
+                    <div class="mt-6 pt-4 border-t border-white/5">
+                        <span class="text-xs text-cyan/60 font-space">from €590</span>
+                    </div>
+                </div>
+
+                <!-- Service 4 -->
+                <div class="glass-card service-card rounded-2xl p-8 reveal">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center">
+                            <i data-lucide="snowflake" class="w-5 h-5 text-cyan/70"></i>
+                        </div>
+                        <div class="flex gap-2">
+                            <span class="pill-badge text-[9px]">Cryo</span>
+                            <span class="pill-badge text-[9px]">Steam</span>
+                        </div>
+                    </div>
+                    <h3 class="font-space font-semibold text-xl text-white mb-3">Cryo & Steam Interior</h3>
+                    <p class="font-inter text-sm text-white/40 leading-relaxed">
+                        Крио-детейлинг и паровая реставрация кожи, алькантары и карбона. Глубокая экстракция загрязнений.
+                    </p>
+                    <div class="mt-6 pt-4 border-t border-white/5">
+                        <span class="text-xs text-cyan/60 font-space">from €450</span>
+                    </div>
+                </div>
+
+                <!-- Service 5 -->
+                <div class="glass-card service-card rounded-2xl p-8 reveal">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center">
+                            <i data-lucide="circle-dot" class="w-5 h-5 text-cyan/70"></i>
+                        </div>
+                        <div class="flex gap-2">
+                            <span class="pill-badge text-[9px]">9H</span>
+                            <span class="pill-badge text-[9px]">Ceramic</span>
+                        </div>
+                    </div>
+                    <h3 class="font-space font-semibold text-xl text-white mb-3">Wheels & Calipers Shield</h3>
+                    <p class="font-inter text-sm text-white/40 leading-relaxed">
+                        Керамическое покрытие дисков, суппортов и оптики. Термостойкость до 900°C, защита от brake dust.
+                    </p>
+                    <div class="mt-6 pt-4 border-t border-white/5">
+                        <span class="text-xs text-cyan/60 font-space">from €340</span>
+                    </div>
+                </div>
+
+                <!-- Service 6 -->
+                <div class="glass-card service-card rounded-2xl p-8 reveal">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center">
+                            <i data-lucide="award" class="w-5 h-5 text-cyan/70"></i>
+                        </div>
+                        <div class="flex gap-2">
+                            <span class="pill-badge text-[9px]">Concours</span>
+                            <span class="pill-badge text-[9px]">Show</span>
+                        </div>
+                    </div>
+                    <h3 class="font-space font-semibold text-xl text-white mb-3">Concours Prep</h3>
+                    <p class="font-inter text-sm text-white/40 leading-relaxed">
+                        Предпродажная подготовка уровня выставок Concours. Зеркальная полировка, детейлинг каждой детали.
+                    </p>
+                    <div class="mt-6 pt-4 border-t border-white/5">
+                        <span class="text-xs text-cyan/60 font-space">from €1,800</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Before/After Slider -->
+            <div class="reveal" id="cases">
+                <div class="pill-badge mb-6">
+                    <span class="dot"></span>
+                    <span>BEFORE / AFTER</span>
+                </div>
+                <h3 class="font-syne font-bold text-2xl md:text-3xl text-white mb-8">Результат в деталях</h3>
+                
+                <div class="ba-container" style="height: 400px;" id="baSlider">
+                    <!-- After (background) -->
+                    <img src="https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=1200&q=80" 
+                         alt="After - polished car" 
+                         class="w-full h-full object-cover"
+                         style="filter: saturate(1.2) brightness(1.1) contrast(1.1);"
+                         onerror="this.style.background='linear-gradient(135deg, #1B365D, #0E2A47)';">
+                    
+                    <!-- Before (overlay) -->
+                    <div class="ba-before" id="baBefore" style="width: 50%;">
+                        <img src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=1200&q=80" 
+                             alt="Before - dirty car" 
+                             class="w-full h-full object-cover"
+                             style="filter: saturate(0.4) brightness(0.6) contrast(0.8) sepia(0.2);"
+                             onerror="this.style.background='linear-gradient(135deg, #1a1a1a, #333)';">
+                    </div>
+                    
+                    <!-- Slider Line -->
+                    <div class="ba-slider-line" id="baLine" style="left: 50%;">
+                        <div class="ba-slider-handle">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                <path d="M5 3L2 8L5 13" stroke="#7CC4FF" stroke-width="1.5" stroke-linecap="round"/>
+                                <path d="M11 3L14 8L11 13" stroke="#7CC4FF" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Labels -->
+                    <div class="absolute top-4 left-4 z-20 pill-badge text-[10px]">
+                        <span>BEFORE</span>
+                    </div>
+                    <div class="absolute top-4 right-4 z-20 pill-badge text-[10px]">
+                        <span>AFTER</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECURE BANNER -->
+    <section class="relative py-32 px-6 overflow-hidden">
+        <div class="max-w-7xl mx-auto relative">
+            <div class="corner-cross" style="top: 0; left: 0;"></div>
+            <div class="corner-cross" style="top: 0; right: 0;"></div>
+            <div class="corner-cross" style="bottom: 0; left: 0;"></div>
+            <div class="corner-cross" style="bottom: 0; right: 0;"></div>
+
+            <!-- Grid background for this section -->
+            <div class="absolute inset-0 opacity-30" style="background-image: linear-gradient(rgba(124,196,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(124,196,255,0.03) 1px, transparent 1px); background-size: 40px 40px;"></div>
+
+            <div class="relative z-10 text-center reveal">
+                <div class="flex flex-wrap justify-center gap-3 mb-8">
+                    <span class="pill-badge"><span class="dot"></span> Secure Warranty</span>
+                    <span class="pill-badge"><span class="dot"></span> Key features</span>
+                    <span class="pill-badge"><span class="dot"></span> 5-Year Protection</span>
+                </div>
+
+                <h2 class="font-syne font-bold text-4xl md:text-5xl lg:text-6xl tracking-[-0.03em] text-white mb-6 leading-[1.1]">
+                    Secure digital perfection<br>
+                    <span class="text-white/40">made simple for modern.</span>
+                </h2>
+
+                <p class="font-inter text-white/40 text-base max-w-xl mx-auto mb-10">
+                    Каждая защита задокументирована в цифровом паспорте. Гарантия 5 лет на все молекулярные покрытия с NFC-верификацией.
+                </p>
+
+                <a href="#booking" class="capsule-btn primary magnetic-btn">
+                    <span>Начать защиту</span>
+                    <span class="arrow">↗</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- BOOKING & FOOTER -->
+    <section class="relative py-32 px-6" id="booking">
+        <div class="max-w-7xl mx-auto">
+            <div class="pill-badge mb-6 reveal">
+                <span class="dot"></span>
+                <span>BOOKING</span>
+            </div>
+
+            <h2 class="font-syne font-bold text-3xl md:text-4xl text-white mb-10 reveal">Забронировать слот</h2>
+
+            <!-- Booking Form -->
+            <div class="glass-card rounded-2xl p-8 mb-20 reveal">
+                <form class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                    <div>
+                        <label class="text-xs text-white/40 font-inter mb-2 block">Услуга</label>
+                        <select class="booking-input w-full">
+                            <option value="">Выберите модуль</option>
+                            <option>Ceramic 10H & Graphene</option>
+                            <option>Full PPF Armor</option>
+                            <option>Paint Correction</option>
+                            <option>Cryo & Steam Interior</option>
+                            <option>Wheels & Calipers Shield</option>
+                            <option>Concours Prep</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs text-white/40 font-inter mb-2 block">Автомобиль</label>
+                        <input type="text" class="booking-input w-full" placeholder="Марка и модель">
+                    </div>
+                    <div>
+                        <label class="text-xs text-white/40 font-inter mb-2 block">Телефон</label>
+                        <input type="tel" class="booking-input w-full" placeholder="+7 (___) ___-__-__">
+                    </div>
+                    <div>
+                        <button type="submit" class="capsule-btn primary magnetic-btn w-full justify-center">
+                            <span>Забронировать слот</span>
+                            <span class="arrow">↗</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="relative py-12 px-6 border-t border-white/5" id="contact">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-2">
+                    <span class="text-cyan text-xl">✦</span>
+                    <span class="font-syne font-bold text-lg text-white">AETHER DETAIL LAB</span>
+                </div>
+                
+                <div class="flex items-center gap-8">
+                    <a href="#" class="text-sm text-white/40 hover:text-white/70 transition-colors font-inter">Instagram</a>
+                    <a href="#" class="text-sm text-white/40 hover:text-white/70 transition-colors font-inter">Telegram</a>
+                    <a href="#" class="text-sm text-white/40 hover:text-white/70 transition-colors font-inter">YouTube</a>
+                </div>
+
+                <div class="text-sm text-white/30 font-inter">
+                    © 2024 Aether Lab. All rights reserved.
+                </div>
+            </div>
+
+            <div class="mt-8 pt-8 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-6">
+                    <span class="text-xs text-white/20 font-inter">Москва, Пресненская наб. 12</span>
+                    <span class="text-xs text-white/20 font-inter">+7 (495) 000-00-00</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span class="pill-badge text-[9px]"><span class="dot"></span> 10H CERAMIC</span>
+                    <span class="pill-badge text-[9px]"><span class="dot"></span> 6500K CLEANROOM</span>
+                    <span class="pill-badge text-[9px]"><span class="dot"></span> PPF 200μm</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // ==========================================
+        // LENIS SMOOTH SCROLL
+        // ==========================================
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            direction: 'vertical',
+            gestureDirection: 'vertical',
+            smooth: true,
+            smoothTouch: false,
+            touchMultiplier: 2,
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // Sync Lenis with GSAP ScrollTrigger
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => {
+            lenis.raf(time * 1000);
+        });
+        gsap.ticker.lagSmoothing(0);
+
+        // ==========================================
+        // CUSTOM CURSOR
+        // ==========================================
+        const cursorSpotlight = document.getElementById('cursorSpotlight');
+        const cursorDot = document.getElementById('cursorDot');
+        let mouseX = 0, mouseY = 0;
+        let spotlightX = 0, spotlightY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            cursorDot.style.left = mouseX + 'px';
+            cursorDot.style.top = mouseY + 'px';
+        });
+
+        function animateCursor() {
+            spotlightX += (mouseX - spotlightX) * 0.08;
+            spotlightY += (mouseY - spotlightY) * 0.08;
+            cursorSpotlight.style.left = spotlightX + 'px';
+            cursorSpotlight.style.top = spotlightY + 'px';
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // ==========================================
+        // MAGNETIC BUTTONS
+        // ==========================================
+        document.querySelectorAll('.magnetic-btn').forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                btn.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
+            });
+
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = 'translate(0, 0)';
+            });
+        });
+
+        // ==========================================
+        // THREE.JS HERO BACKGROUND
+        // ==========================================
+        (function() {
+            const canvas = document.getElementById('hero-canvas');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            camera.position.z = 5;
+
+            // Create liquid chrome waves
+            const geometry = new THREE.PlaneGeometry(20, 20, 128, 128);
+            
+            const vertexShader = `
+                uniform float uTime;
+                uniform float uMouseX;
+                uniform float uMouseY;
+                varying vec2 vUv;
+                varying float vElevation;
+                
+                void main() {
+                    vUv = uv;
+                    vec3 pos = position;
+                    
+                    float wave1 = sin(pos.x * 2.0 + uTime * 0.5) * 0.3;
+                    float wave2 = sin(pos.y * 3.0 + uTime * 0.7) * 0.2;
+                    float wave3 = sin((pos.x + pos.y) * 1.5 + uTime * 0.3) * 0.15;
+                    
+                    float mouseInfluence = sin(pos.x * 2.0 + uMouseX * 3.0) * cos(pos.y * 2.0 + uMouseY * 3.0) * 0.2;
+                    
+                    pos.z = wave1 + wave2 + wave3 + mouseInfluence;
+                    vElevation = pos.z;
+                    
+                    gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+                }
+            `;
+
+            const fragmentShader = `
+                uniform float uTime;
+                varying vec2 vUv;
+                varying float vElevation;
+                
+                void main() {
+                    vec3 darkBlue = vec3(0.02, 0.05, 0.1);
+                    vec3 sapphire = vec3(0.05, 0.15, 0.3);
+                    vec3 cyan = vec3(0.48, 0.77, 1.0);
+                    vec3 black = vec3(0.01, 0.01, 0.02);
+                    
+                    float elevation = vElevation * 0.5 + 0.5;
+                    
+                    vec3 color = mix(black, darkBlue, elevation);
+                    color = mix(color, sapphire, smoothstep(0.4, 0.7, elevation));
+                    color = mix(color, cyan, smoothstep(0.75, 1.0, elevation) * 0.3);
+                    
+                    // Chrome reflection effect
+                    float chrome = pow(elevation, 3.0) * 0.4;
+                    color += vec3(chrome * 0.3, chrome * 0.5, chrome);
+                    
+                    // Edge glow
+                    float edge = smoothstep(0.0, 0.15, vUv.x) * smoothstep(1.0, 0.85, vUv.x);
+                    float edgeY = smoothstep(0.0, 0.15, vUv.y) * smoothstep(1.0, 0.85, vUv.y);
+                    float vignette = edge * edgeY;
+                    
+                    color *= vignette * 0.8 + 0.2;
+                    
+                    gl_FragColor = vec4(color, 0.9);
+                }
+            `;
+
+            const uniforms = {
+                uTime: { value: 0 },
+                uMouseX: { value: 0 },
+                uMouseY: { value: 0 }
+            };
+
+            const material = new THREE.ShaderMaterial({
+                vertexShader,
+                fragmentShader,
+                uniforms,
+                wireframe: false,
+                transparent: true,
+                side: THREE.DoubleSide
+            });
+
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.rotation.x = -Math.PI * 0.35;
+            mesh.position.y = -2;
+            mesh.position.z = -3;
+            scene.add(mesh);
+
+            // Add floating particles
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 200;
+            const positions = new Float32Array(particlesCount * 3);
+
+            for (let i = 0; i < particlesCount * 3; i++) {
+                positions[i] = (Math.random() - 0.5) * 20;
+            }
+
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+            const particlesMaterial = new THREE.PointsMaterial({
+                color: 0x7CC4FF,
+                size: 0.02,
+                transparent: true,
+                opacity: 0.4,
+                blending: THREE.AdditiveBlending
+            });
+
+            const particles = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particles);
+
+            // Mouse tracking
+            let targetMouseX = 0, targetMouseY = 0;
+            let currentMouseX = 0, currentMouseY = 0;
+
+            document.addEventListener('mousemove', (e) => {
+                targetMouseX = (e.clientX / window.innerWidth) * 2 - 1;
+                targetMouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+            });
+
+            // Animation loop
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                uniforms.uTime.value += 0.008;
+                
+                // Lerp mouse
+                currentMouseX += (targetMouseX - currentMouseX) * 0.05;
+                currentMouseY += (targetMouseY - currentMouseY) * 0.05;
+                
+                uniforms.uMouseX.value = currentMouseX;
+                uniforms.uMouseY.value = currentMouseY;
+
+                // Subtle camera movement
+                camera.position.x += (currentMouseX * 0.5 - camera.position.x) * 0.02;
+                camera.position.y += (currentMouseY * 0.3 - camera.position.y) * 0.02;
+                camera.lookAt(0, 0, 0);
+
+                // Rotate particles
+                particles.rotation.y += 0.0005;
+                particles.rotation.x += 0.0002;
+
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            // Resize handler
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        })();
+
+        // ==========================================
+        // GSAP SCROLL ANIMATIONS
+        // ==========================================
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Reveal animations
+        document.querySelectorAll('.reveal').forEach((el, i) => {
+            gsap.fromTo(el, 
+                {
+                    opacity: 0,
+                    y: 40,
+                    filter: 'blur(10px)'
+                },
+                {
+                    opacity: 1,
+                    y: 0,
+                    filter: 'blur(0px)',
+                    duration: 1,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: el,
+                        start: 'top 85%',
+                        end: 'top 20%',
+                        toggleActions: 'play none none none'
+                    },
+                    delay: (i % 4) * 0.1
+                }
+            );
+        });
+
+        // Navbar background on scroll
+        ScrollTrigger.create({
+            start: 'top -80',
+            end: 99999,
+            toggleClass: { className: 'nav-scrolled', targets: '#navbar' }
+        });
+
+        // ==========================================
+        // BEFORE/AFTER SLIDER
+        // ==========================================
+        (function() {
+            const container = document.getElementById('baSlider');
+            const before = document.getElementById('baBefore');
+            const line = document.getElementById('baLine');
+            let isDragging = false;
+
+            function updateSlider(x) {
+                const rect = container.getBoundingClientRect();
+                let pos = (x - rect.left) / rect.width;
+                pos = Math.max(0.05, Math.min(0.95, pos));
+                
+                before.style.width = (pos * 100) + '%';
+                line.style.left = (pos * 100) + '%';
+            }
+
+            container.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                updateSlider(e.clientX);
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (isDragging) {
+                    updateSlider(e.clientX);
+                }
+            });
+
+            document.addEventListener('mouseup', () => {
+                isDragging = false;
+            });
+
+            // Touch support
+            container.addEventListener('touchstart', (e) => {
+                isDragging = true;
+                updateSlider(e.touches[0].clientX);
+            });
+
+            document.addEventListener('touchmove', (e) => {
+                if (isDragging) {
+                    updateSlider(e.touches[0].clientX);
+                }
+            });
+
+            document.addEventListener('touchend', () => {
+                isDragging = false;
+            });
+        })();
+
+        // ==========================================
+        // 3D TILT ON SERVICE CARDS
+        // ==========================================
+        document.querySelectorAll('.service-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                
+                card.style.transform = `perspective(1000px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateZ(10px)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateY(0) rotateX(0) translateZ(0)';
+            });
+        });
+
+        // ==========================================
+        // NAVBAR SCROLL EFFECT
+        // ==========================================
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.style.background = 'rgba(3, 4, 5, 0.8)';
+                navbar.style.backdropFilter = 'blur(20px)';
+                navbar.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+            } else {
+                navbar.style.background = 'transparent';
+                navbar.style.backdropFilter = 'none';
+                navbar.style.borderBottom = 'none';
+            }
+        });
+
+        // ==========================================
+        // SMOOTH ANCHOR LINKS
+        // ==========================================
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    lenis.scrollTo(target, { offset: -80 });
+                }
+            });
+        });
+
+        // ==========================================
+        // PROGRESS BAR ANIMATION ON SCROLL
+        // ==========================================
+        document.querySelectorAll('.progress-bar-fill').forEach(bar => {
+            const width = bar.style.width;
+            bar.style.width = '0%';
+            
+            ScrollTrigger.create({
+                trigger: bar,
+                start: 'top 90%',
+                onEnter: () => {
+                    bar.style.width = width;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

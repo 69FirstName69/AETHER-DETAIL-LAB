@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHER DETAIL LAB — Лаборатория детейлинга и молекулярной защиты</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css">
+  <style>
+    :root {
+      --bg: #030508;
+      --bg-elev: #070c14;
+      --ice: #7cc4ff;
+      --ice-soft: #9bc7f5;
+      --sapphire: #0e2a47;
+      --text: #f5f9ff;
+      --muted: #8b9bb0;
+      --glass: rgba(10, 18, 30, 0.62);
+      --border: rgba(166, 210, 255, 0.13);
+      --border-strong: rgba(166, 210, 255, 0.3);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      background: var(--bg);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+      letter-spacing: -0.035em;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* Плёночное зерно */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    #hero-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .tech-grid {
+      background-image:
+        linear-gradient(to right, rgba(124, 196, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(124, 196, 255, 0.04) 1px, transparent 1px);
+      background-size: 80px 80px;
+    }
+
+    .glass {
+      background: linear-gradient(155deg, rgba(16, 28, 46, 0.64), rgba(5, 10, 18, 0.8));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.09),
+        0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .spotlight-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
+    }
+    .spotlight-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(124, 196, 255, 0.13),
+        transparent 62%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+    .spotlight-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-strong);
+    }
+    .spotlight-card:hover::before {
+      opacity: 1;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(12, 22, 36, 0.65);
+      border: 1px solid rgba(166, 210, 255, 0.16);
+      backdrop-filter: blur(12px);
+      font-size: 11px;
+      color: #b7d4f2;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 10px #7cc4ff, 0 0 20px #7cc4ff;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 24px;
+      border-radius: 999px;
+      background: #eef7ff;
+      color: #030a14;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 26px rgba(124, 196, 255, 0.25);
+    }
+    .btn-primary:hover {
+      background: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 0 40px rgba(124, 196, 255, 0.45);
+    }
+
+    .btn-glass {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 24px;
+      border-radius: 999px;
+      background: rgba(14, 24, 40, 0.62);
+      border: 1px solid rgba(166, 210, 255, 0.18);
+      color: #e8f3ff;
+      font-weight: 500;
+      font-size: 14px;
+      backdrop-filter: blur(14px);
+      transition: all 0.35s ease;
+    }
+    .btn-glass:hover {
+      border-color: rgba(124, 196, 255, 0.52);
+      background: rgba(22, 38, 62, 0.78);
+      transform: translateY(-2px);
+    }
+
+    .crosshair {
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      pointer-events: none;
+      opacity: 0.4;
+    }
+    .crosshair::before,
+    .crosshair::after {
+      content: '';
+      position: absolute;
+      background: #7cc4ff;
+    }
+    .crosshair::before { width: 13px; height: 1px; top: 6px; left: 0; }
+    .crosshair::after { width: 1px; height: 13px; left: 6px; top: 0; }
+
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-marquee {
+      display: flex;
+      width: max-content;
+      animation: marquee 36s linear infinite;
+    }
+
+    /* Слайдер До/После — один и тот же кадр */
+    .ba-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      user-select: none;
+      touch-action: none;
+      background: #04080f;
+    }
+    .ba-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .ba-layer img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 62%;
+      transform: scale(1.04);
+      transform-origin: center;
+    }
+    .ba-after {
+      clip-path: inset(0 0 0 50%);
+    }
+    .ba-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1.5px;
+      background: #8fd0ff;
+      box-shadow: 0 0 18px #7cc4ff;
+      transform: translateX(-50%);
+      cursor: ew-resize;
+      z-index: 20;
+    }
+    .ba-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(5, 12, 22, 0.92);
+      border: 1.5px solid #8fd0ff;
+      box-shadow: 0 0 26px rgba(124, 196, 255, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 13px;
+    }
+
+    /* Эффект «До»: матовость, микрориски, голограммы, лёгкая пыль */
+    .before-img {
+      filter: brightness(0.6) contrast(0.82) saturate(0.35) sepia(0.14) blur(0.5px);
+    }
+    .swirl-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.5;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+    .dust-haze {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 30% 40%, rgba(190, 205, 220, 0.18), transparent 55%),
+        linear-gradient(180deg, rgba(12, 18, 26, 0.45), rgba(6, 10, 16, 0.72));
+      pointer-events: none;
+    }
+
+    /* Эффект «После»: глубокий обсидиан, мокрый глянец, студийный блик 6500K */
+    .after-img {
+      filter: brightness(0.96) contrast(1.3) saturate(0.92);
+    }
+    .gloss-sheen {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(118deg, rgba(175, 225, 255, 0.26) 0%, rgba(124, 196, 255, 0.08) 24%, transparent 46%, rgba(124, 196, 255, 0.16) 68%, transparent 84%),
+        radial-gradient(circle at 75% 25%, rgba(124, 196, 255, 0.22), transparent 52%),
+        linear-gradient(180deg, rgba(3, 10, 20, 0.15), rgba(4, 16, 32, 0.42));
+      pointer-events: none;
+    }
+
+    #cursor-glow {
+      position: fixed;
+      width: 440px;
+      height: 440px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124, 196, 255, 0.09) 0%, rgba(14, 42, 71, 0.04) 45%, transparent 70%);
+      pointer-events: none;
+      z-index: 5;
+      transform: translate(-50%, -50%);
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #030508; }
+    ::-webkit-scrollbar-thumb { background: #16314f; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #2b5b8f; }
+  </style>
+</head>
+<body class="relative selection:bg-sky-400/30 selection:text-white">
+
+  <canvas id="hero-canvas"></canvas>
+  <div class="fixed inset-0 tech-grid pointer-events-none z-[1] opacity-70"></div>
+  <div id="cursor-glow"></div>
+
+  <!-- НАВИГАЦИЯ -->
+  <header class="fixed top-0 left-0 right-0 z-50 border-b border-white/[0.06] bg-[#030508]/72 backdrop-blur-xl">
+    <div class="max-w-[1320px] mx-auto px-6 h-20 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5 group">
+        <span class="text-sky-300 text-base group-hover:rotate-90 transition-transform duration-500">✦</span>
+        <span class="font-display font-semibold tracking-[0.2em] text-sm text-white">AETHER</span>
+        <span class="text-[10px] font-mono-tech text-sky-300/75 hidden sm:inline ml-1">LAB</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-[13px] text-slate-300/80">
+        <a href="#services" class="hover:text-white transition-colors">Услуги</a>
+        <a href="#philosophy" class="hover:text-white transition-colors">Стандарт</a>
+        <a href="#process" class="hover:text-white transition-colors">Процесс</a>
+        <a href="#cases" class="hover:text-white transition-colors">Результат</a>
+        <a href="#booking" class="hover:text-white transition-colors">Контакты</a>
+      </nav>
+
+      <a href="#booking" class="btn-glass !py-2.5 !px-5 text-xs sm:text-sm">
+        Записаться
+        <span class="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-xs">↗</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- HERO -->
+    <section class="relative min-h-screen flex flex-col justify-between pt-32 pb-10 px-6 overflow-hidden">
+      <div class="max-w-[1320px] w-full mx-auto grid lg:grid-cols-12 gap-12 items-center flex-1">
+
+        <div class="lg:col-span-7 space-y-7">
+          <div class="flex items-center gap-4">
+            <div class="pill font-mono-tech">
+              <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shadow-[0_0_10px_#7cc4ff]"></span>
+              Лаборатория детейлинга и защиты кузова
+            </div>
+            <span class="hidden sm:inline font-mono-tech text-[10px] text-slate-500">ТОЛЬКО ПО ЗАПИСИ · 12 АВТО В МЕСЯЦ</span>
+          </div>
+
+          <h1 class="text-5xl sm:text-7xl xl:text-[80px] font-semibold leading-[0.96] tracking-tight text-white">
+            БЕЗУПРЕЧНЫЙ ГЛЯНЕЦ<br />
+            И НЕВИДИМАЯ ЗАЩИТА<br />
+            <span class="text-[#9bc7f5]">ДЛЯ ВАШЕГО АВТО</span>
+          </h1>
+
+          <p class="max-w-xl text-base sm:text-[17px] text-slate-300/80 leading-relaxed font-light">
+            Возвращаем кузову заводскую глубину цвета и закрываем лак молекулярной керамикой 10H или полиуретановой плёнкой PPF. Работаем в закрытом стерильном цехе с контролем толщины покрытия в микронах.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="#booking" class="btn-primary">
+              Рассчитать стоимость
+              <span class="w-6 h-6 rounded-full bg-[#04101e] text-white flex items-center justify-center text-xs">↗</span>
+            </a>
+            <a href="#cases" class="btn-glass">
+              Посмотреть результат До / После
+            </a>
+          </div>
+
+          <div class="pt-6 flex flex-wrap items-center gap-6 border-t border-white/[0.07] max-w-xl text-xs text-slate-400">
+            <div>
+              <span class="font-mono-tech text-[10px] text-slate-500 block">ОСВЕЩЕНИЕ</span>
+              Спектр 6500K без искажений
+            </div>
+            <div class="w-px h-7 bg-white/10 hidden sm:block"></div>
+            <div>
+              <span class="font-mono-tech text-[10px] text-slate-500 block">ЗАЩИТА</span>
+              Керамика 10H / PPF 200 мкм
+            </div>
+            <div class="w-px h-7 bg-white/10 hidden sm:block"></div>
+            <div>
+              <span class="font-mono-tech text-[10px] text-slate-500 block">ДОКУМЕНТЫ</span>
+              Замер ЛКП и гарантия до 5 лет
+            </div>
+          </div>
+        </div>
+
+        <!-- Приборная панель справа -->
+        <div class="lg:col-span-5 relative">
+          <div class="relative mx-auto max-w-[420px] lg:ml-auto">
+            <div class="flex items-center justify-between font-mono-tech text-[10px] text-slate-500 mb-3 px-1">
+              <span>ПАСПОРТ ПОКРЫТИЯ // LIVE</span>
+              <span class="text-sky-300/80">СТАНДАРТ AETHER</span>
+            </div>
+
+            <div class="glass spotlight-card rounded-[26px] p-6 sm:p-7">
+              <div class="crosshair top-3 right-3"></div>
+
+              <div class="flex items-center justify-between pb-5 border-b border-white/[0.08]">
+                <div class="flex items-center gap-2.5">
+                  <span class="dot"></span>
+                  <span class="font-mono-tech text-[11px] text-slate-200">БАРЬЕР 10H · SiO₂</span>
+                </div>
+                <span class="font-mono-tech text-[10px] text-slate-500">ГАРАНТИЯ 5 ЛЕТ</span>
+              </div>
+
+              <div class="py-6 flex items-center justify-between gap-4">
+                <div>
+                  <div class="font-mono-tech text-[10px] text-slate-400 mb-1">ИНДЕКС ГЛЯНЦА</div>
+                  <div class="text-4xl sm:text-5xl font-display font-semibold text-white tracking-tight">98.6%</div>
+                  <div class="text-xs text-sky-200/80 mt-1.5">Средний показатель после полировки</div>
+                </div>
+
+                <div class="relative w-24 h-24 flex-shrink-0">
+                  <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="5" />
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="#7cc4ff" stroke-width="5"
+                            stroke-dasharray="251.2" stroke-dashoffset="3.5" stroke-linecap="round" />
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span class="font-mono-tech text-[10px] text-sky-300">GU</span>
+                    <span class="text-[10px] text-slate-400">98.6</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4 pt-5 border-t border-white/[0.08]">
+                <div class="rounded-2xl bg-white/[0.03] border border-white/[0.06] p-4">
+                  <div class="font-mono-tech text-[10px] text-slate-400 mb-1">ВЫПОЛНЕНО РАБОТ</div>
+                  <div class="text-2xl font-display font-semibold text-white">+1 450</div>
+                  <div class="text-[11px] text-slate-400 mt-1">авто премиум-класса</div>
+                </div>
+
+                <div class="rounded-2xl bg-white/[0.03] border border-white/[0.06] p-4">
+                  <div class="font-mono-tech text-[10px] text-slate-400 mb-1">ВОДООТТАЛКИВАНИЕ</div>
+                  <div class="text-2xl font-display font-semibold text-white">115°</div>
+                  <div class="text-[11px] text-slate-400 mt-1">стойкий гидрофобный слой</div>
+                </div>
+              </div>
+
+              <div class="mt-5 pt-4 border-t border-white/[0.08] flex items-center justify-between text-[11px]">
+                <span class="text-slate-400">Защита от реагентов, УФ и моек</span>
+                <span class="font-mono-tech text-sky-300">10H · 9H+</span>
+              </div>
+            </div>
+
+            <div class="glass rounded-2xl px-4 py-3 mt-4 sm:mt-0 sm:absolute sm:-bottom-6 sm:-left-6 flex items-center gap-3 border-sky-300/25 shadow-2xl">
+              <span class="w-8 h-8 rounded-full bg-sky-400/15 border border-sky-300/30 flex items-center justify-center text-sky-300 text-xs">✦</span>
+              <div>
+                <div class="font-mono-tech text-[9px] text-slate-400">ПОЛИУРЕТАНОВАЯ БРОНЯ</div>
+                <div class="text-xs font-semibold text-white">PPF 200 мкм · заживляет царапины</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Бегущая строка -->
+      <div class="mt-16 pt-6 border-t border-white/[0.07] overflow-hidden">
+        <div class="animate-marquee gap-12 text-xs font-mono-tech text-slate-500/85 whitespace-nowrap">
+          <span>PORSCHE</span><span>·</span>
+          <span>LAMBORGHINI</span><span>·</span>
+          <span>MCLAREN</span><span>·</span>
+          <span>MERCEDES-AMG</span><span>·</span>
+          <span>AUDI RS</span><span>·</span>
+          <span>BMW M</span><span>·</span>
+          <span>FERRARI</span><span>·</span>
+          <span>TESLA PLAID</span><span>·</span>
+          <span>ASTON MARTIN</span><span>·</span>
+          <span>BENTLEY</span><span>·</span>
+          <span>ROLLS-ROYCE</span><span>·</span>
+          <span>PAGANI</span><span>·</span>
+          <span>PORSCHE</span><span>·</span>
+          <span>LAMBORGHINI</span><span>·</span>
+          <span>MCLAREN</span><span>·</span>
+          <span>MERCEDES-AMG</span><span>·</span>
+          <span>AUDI RS</span><span>·</span>
+          <span>BMW M</span><span>·</span>
+          <span>FERRARI</span><span>·</span>
+          <span>TESLA PLAID</span><span>·</span>
+          <span>ASTON MARTIN</span><span>·</span>
+          <span>BENTLEY</span><span>·</span>
+          <span>ROLLS-ROYCE</span><span>·</span>
+          <span>PAGANI</span><span>·</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- СТАНДАРТ ЛАБОРАТОРИИ -->
+    <section id="philosophy" class="relative py-28 px-6 border-t border-white/[0.05]">
+      <div class="crosshair top-6 left-6"></div>
+      <div class="crosshair top-6 right-6"></div>
+
+      <div class="max-w-[1320px] mx-auto">
+        <div class="pill font-mono-tech mb-5">
+          <span class="dot"></span>
+          Стандарт студии
+        </div>
+
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
+          <h2 class="text-4xl sm:text-6xl font-semibold text-white max-w-2xl">
+            Почему выбирают Aether Lab
+          </h2>
+          <p class="text-slate-400 max-w-md text-sm sm:text-base leading-relaxed">
+            Мы не просто наносим состав. Мы контролируем каждый этап в цифрах — от толщины лака до угла водостока.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <article class="glass spotlight-card rounded-3xl p-8 flex flex-col justify-between min-h-[310px]">
+            <div>
+              <div class="w-11 h-11 rounded-xl bg-sky-400/10 border border-sky-300/20 flex items-center justify-center text-sky-300 mb-7">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <h3 class="text-xl font-semibold text-white mb-3">Стерильный цех и свет 6500K</h3>
+              <p class="text-sm text-slate-400 leading-relaxed">
+                Работаем в закрытом боксе без пыли при дневном спектре 6500K — он показывает все микрориски и голограммы, которые незаметны при обычном свете.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-7 pt-5 border-t border-white/[0.07]">
+              <span class="pill font-mono-tech !text-[10px]"><span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>6500K</span>
+              <span class="pill font-mono-tech !text-[10px]"><span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>БЕЗ ПЫЛИ</span>
+            </div>
+          </article>
+
+          <article class="glass spotlight-card rounded-3xl p-8 flex flex-col justify-between min-h-[310px]">
+            <div>
+              <div class="w-11 h-11 rounded-xl bg-sky-400/10 border border-sky-300/20 flex items-center justify-center text-sky-300 mb-7">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="1.5"/><circle cx="20" cy="6" r="1.5"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="18" r="1.5"/><path d="M6.5 7 10 10m8-3-3.5 3M6.5 17 10 14m8 3-3.5-3"/></svg>
+              </div>
+              <h3 class="text-xl font-semibold text-white mb-3">Керамика 10H и графен</h3>
+              <p class="text-sm text-slate-400 leading-relaxed">
+                Многослойный минеральный состав создаёт прочный кристаллический барьер: усиливает глубину цвета, отталкивает грязь и защищает от реагентов и УФ.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-7 pt-5 border-t border-white/[0.07]">
+              <span class="pill font-mono-tech !text-[10px]"><span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>SiO₂</span>
+              <span class="pill font-mono-tech !text-[10px]"><span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>10H</span>
+            </div>
+          </article>
+
+          <article class="glass spotlight-card rounded-3xl p-8 flex flex-col justify-between min-h-[310px]">
+            <div>
+              <div class="w-11 h-11 rounded-xl bg-sky-400/10 border border-sky-300/20 flex items-center justify-center text-sky-300 mb-7">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+              </div>
+              <h3 class="text-xl font-semibold text-white mb-3">Цифровой паспорт кузова</h3>
+              <p class="text-sm text-slate-400 leading-relaxed">
+                До начала работ замеряем толщину лака на каждой детали в микронах. После вы получаете отчёт с показателями и гарантийный паспорт покрытия.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-7 pt-5 border-t border-white/[0.07]">
+              <span class="pill font-mono-tech !text-[10px]"><span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>ЗАМЕР В МКМ</span>
+              <span class="pill font-mono-tech !text-[10px]"><span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>ОТЧЁТ</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- КЕЙС ДО / ПОСЛЕ (один и тот же автомобиль) -->
+    <section id="cases" class="relative py-28 px-6 border-t border-white/[0.05] overflow-hidden">
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_28%_45%,rgba(22,72,134,0.32),transparent_58%)] pointer-events-none"></div>
+
+      <div class="max-w-[1320px] mx-auto relative z-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div>
+            <div class="pill font-mono-tech mb-4">
+              <span class="dot"></span>
+              Наглядный результат
+            </div>
+            <h2 class="text-4xl sm:text-6xl font-semibold text-white">До и после под светом 6500K</h2>
+          </div>
+          <p class="text-slate-400 max-w-md text-sm sm:text-base leading-relaxed">
+            Один и тот же автомобиль в одном ракурсе. Потяните ползунок: слева — исходный лак с паутинкой и матовостью, справа — двухэтапная полировка и керамика 10H.
+          </p>
+        </div>
+
+        <div class="glass rounded-[28px] p-5 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div class="flex items-center gap-3">
+              <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_10px_#7cc4ff]"></span>
+              <span class="font-mono-tech text-xs text-slate-200">PORSCHE 911 · ЧЁРНЫЙ МЕТАЛЛИК</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="pill font-mono-tech">Коррекция в 2 этапа + Керамика 10H</span>
+            </div>
+          </div>
+
+          <div id="ba-container" class="ba-wrap h-[360px] sm:h-[510px]">
+            <!-- ДО (тот же кадр) -->
+            <div class="ba-layer">
+              <img
+                class="before-img"
+                src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1600&q=90"
+                alt="Кузов до полировки и защиты"
+              />
+              <svg class="swirl-svg" viewBox="0 0 800 500" preserveAspectRatio="none">
+                <g fill="none" stroke="rgba(220,238,255,0.35)" stroke-width="1">
+                  <path d="M-40 120 C 180 90, 320 160, 520 110 C 650 80, 720 95, 840 70" />
+                  <path d="M-20 190 C 200 150, 360 230, 560 170 C 690 130, 760 150, 820 130" />
+                  <path d="M0 280 C 220 250, 380 310, 590 250 C 700 220, 760 240, 810 215" />
+                  <path d="M40 360 C 240 330, 410 390, 620 330 C 720 300, 780 315, 820 295" />
+                  <path d="M120 70 C 260 130, 420 60, 580 120" />
+                  <path d="M-30 240 C 190 260, 330 195, 550 245 C 680 275, 750 220, 830 250" />
+                </g>
+              </svg>
+              <div class="dust-haze"></div>
+              <div class="absolute top-5 left-5 glass rounded-full px-3.5 py-1.5 font-mono-tech text-[10px] text-slate-300 flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                ДО · ПАУТИНКА И МИКРОРИСКИ
+              </div>
+              <div class="hidden sm:flex absolute bottom-5 left-5 glass rounded-xl px-3.5 py-2.5 items-center gap-3 text-xs">
+                <span class="font-mono-tech text-[10px] text-slate-400">ГЛЯНЕЦ</span>
+                <span class="font-display font-semibold text-slate-200">61.2 GU</span>
+              </div>
+            </div>
+
+            <!-- ПОСЛЕ (тот же кадр, идентичное позиционирование) -->
+            <div id="ba-after" class="ba-layer ba-after">
+              <img
+                class="after-img"
+                src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1600&q=90"
+                alt="Кузов после полировки и керамики 10H"
+              />
+              <div class="gloss-sheen"></div>
+              <div class="absolute top-5 right-5 glass rounded-full px-3.5 py-1.5 font-mono-tech text-[10px] text-sky-200 border-sky-300/35 flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-sky-300 shadow-[0_0_8px_#7cc4ff]"></span>
+                ПОСЛЕ · ГЛУБОКИЙ ГЛЯНЕЦ 10H
+              </div>
+              <div class="hidden sm:flex absolute bottom-5 right-5 glass rounded-xl px-3.5 py-2.5 items-center gap-3 text-xs border-sky-300/30">
+                <span class="font-mono-tech text-[10px] text-sky-300/80">ГЛЯНЕЦ</span>
+                <span class="font-display font-semibold text-white">98.6 GU</span>
+                <span class="text-slate-500">|</span>
+                <span class="font-mono-tech text-[10px] text-sky-200">+42% ГЛУБИНА</span>
+              </div>
+            </div>
+
+            <div id="ba-handle" class="ba-handle">
+              <div class="ba-knob">⇄</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ПРОЦЕСС -->
+    <section id="process" class="relative py-28 px-6 border-t border-white/[0.05]">
+      <div class="max-w-[1320px] mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-16 space-y-4">
+          <div class="pill font-mono-tech">
+            <span class="dot"></span>
+            Прозрачный процесс из 4 этапов
+          </div>
+          <h2 class="text-4xl sm:text-6xl font-semibold text-white">Как проходит работа</h2>
+          <p class="text-slate-400 text-sm sm:text-base">
+            Вы видите каждый этап и точные замеры до того, как автомобиль покинет лабораторию.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-5">
+          <article class="glass spotlight-card rounded-3xl p-7 flex flex-col justify-between min-h-[390px]">
+            <div>
+              <div class="font-mono-tech text-xs text-sky-300/80 mb-3">01 / ДИАГНОСТИКА</div>
+              <h3 class="text-xl font-semibold text-white mb-2.5">Осмотр и замер лака</h3>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Проверяем толщину ЛКП по каждой детали и составляем карту дефектов под светом 6500K.
+              </p>
+            </div>
+
+            <div class="mt-8 space-y-3 bg-black/40 rounded-2xl p-4 border border-white/[0.07]">
+              <div class="flex justify-between text-[11px] font-mono-tech text-slate-300">
+                <span>Капот</span><span class="text-sky-300">118 мкм</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div class="h-full w-[78%] bg-sky-400 rounded-full"></div>
+              </div>
+              <div class="flex justify-between text-[11px] font-mono-tech text-slate-300">
+                <span>Дверь левая</span><span class="text-sky-300">124 мкм</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div class="h-full w-[86%] bg-sky-400 rounded-full"></div>
+              </div>
+              <div class="flex justify-between text-[11px] font-mono-tech text-slate-300">
+                <span>Крыша</span><span class="text-sky-300">112 мкм</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div class="h-full w-[70%] bg-sky-400 rounded-full"></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="glass spotlight-card rounded-3xl p-7 flex flex-col justify-between min-h-[390px]">
+            <div>
+              <div class="font-mono-tech text-xs text-sky-300/80 mb-3">02 / ПОЛИРОВКА</div>
+              <h3 class="text-xl font-semibold text-white mb-2.5">Восстановление глянца</h3>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                В 2–3 этапа убираем паутинку, голограммы и следы моек, сохраняя безопасный запас лака.
+              </p>
+            </div>
+
+            <div class="mt-8 space-y-2.5 bg-black/40 rounded-2xl p-4 border border-white/[0.07]">
+              <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-sky-400/10 border border-sky-300/20 text-xs text-sky-100">
+                <span>Абразивный этап</span><span class="font-mono-tech text-[10px] text-sky-300">✓</span>
+              </div>
+              <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white/[0.05] text-xs text-slate-200">
+                <span>Шлифовка</span><span class="font-mono-tech text-[10px] text-sky-300">✓</span>
+              </div>
+              <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white/[0.05] text-xs text-slate-200">
+                <span>Финишный антиголограммный проход</span><span class="font-mono-tech text-[10px] text-sky-300">✓</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="glass spotlight-card rounded-3xl p-7 flex flex-col justify-between min-h-[390px]">
+            <div>
+              <div class="font-mono-tech text-xs text-sky-300/80 mb-3">03 / ЗАЩИТА</div>
+              <h3 class="text-xl font-semibold text-white mb-2.5">Керамика или плёнка PPF</h3>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Наносим керамику 10H в несколько слоёв или раскраиваем полиуретановую плёнку 200 мкм с заворотом краёв.
+              </p>
+            </div>
+
+            <div class="mt-8 relative h-44 rounded-2xl bg-black/40 border border-white/[0.07] flex items-center justify-center overflow-hidden">
+              <div class="w-24 h-24 rounded-2xl border border-sky-300/30 bg-sky-400/10 rotate-12 flex items-center justify-center shadow-[0_0_35px_rgba(124,196,255,0.2)]">
+                <div class="w-16 h-16 rounded-xl border border-white/20 bg-slate-950/80 -rotate-12 flex items-center justify-center text-sky-300 text-xs font-mono-tech">
+                  10H
+                </div>
+              </div>
+              <span class="absolute bottom-3 right-3 text-[10px] font-mono-tech text-sky-200/70">SiO₂ / PPF</span>
+            </div>
+          </article>
+
+          <article class="glass spotlight-card rounded-3xl p-7 flex flex-col justify-between min-h-[390px]">
+            <div>
+              <div class="font-mono-tech text-xs text-sky-300/80 mb-3">04 / ВЫДАЧА</div>
+              <h3 class="text-xl font-semibold text-white mb-2.5">Контроль и паспорт</h3>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Полимеризуем состав ИК-лампой, проверяем под досветкой и передаём цифровой паспорт автомобиля.
+              </p>
+            </div>
+
+            <div class="mt-8 bg-black/45 rounded-2xl p-4 border border-white/[0.07] font-mono-tech text-[11px] space-y-1.5 text-sky-200/85">
+              <div class="text-slate-500">// AETHER TELEMETRY</div>
+              <div>&gt; ir_cure_temp: 60°C [OK]</div>
+              <div>&gt; gloss_units: 98.6 GU</div>
+              <div>&gt; hydrophobic: 115°</div>
+              <div>&gt; passport_nfc: WRITTEN</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- УСЛУГИ -->
+    <section id="services" class="relative py-28 px-6 border-t border-white/[0.05]">
+      <div class="max-w-[1320px] mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+          <div>
+            <div class="pill font-mono-tech mb-4">
+              <span class="dot"></span>
+              Услуги лаборатории
+            </div>
+            <h2 class="text-4xl sm:text-6xl font-semibold text-white">Что мы делаем</h2>
+          </div>
+          <p class="text-slate-400 max-w-md text-sm sm:text-base">
+            Подбираем программу под состояние кузова и задачи: от ежедневной защиты до подготовки к выставке или продаже.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <article class="glass spotlight-card rounded-3xl p-7">
+            <div class="font-mono-tech text-[10px] text-sky-300/80 mb-3">01 · ЗАЩИТА</div>
+            <h3 class="text-xl font-semibold text-white mb-2">Керамика 10H и графен</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Глубокий зеркальный блеск, защита от реагентов, ультрафиолета и мелких царапин при мойке.</p>
+          </article>
+
+          <article class="glass spotlight-card rounded-3xl p-7">
+            <div class="font-mono-tech text-[10px] text-sky-300/80 mb-3">02 · БРОНЯ</div>
+            <h3 class="text-xl font-semibold text-white mb-2">Полиуретановая плёнка PPF</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Невидимая плёнка 200 мкм принимает на себя сколы, пескоструй и ветки, а мелкие царапины затягиваются от тепла.</p>
+          </article>
+
+          <article class="glass spotlight-card rounded-3xl p-7">
+            <div class="font-mono-tech text-[10px] text-sky-300/80 mb-3">03 · ВОССТАНОВЛЕНИЕ</div>
+            <h3 class="text-xl font-semibold text-white mb-2">Восстановительная полировка</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Убираем паутинку, голограммы и матовость, возвращая лаку глубину цвета с контролем толщины.</p>
+          </article>
+
+          <article class="glass spotlight-card rounded-3xl p-7">
+            <div class="font-mono-tech text-[10px] text-sky-300/80 mb-3">04 · ИНТЕРЬЕР</div>
+            <h3 class="text-xl font-semibold text-white mb-2">Химчистка и защита салона</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Бережная паровая и крио-обработка кожи, алькантары и текстиля без агрессивных растворителей.</p>
+          </article>
+
+          <article class="glass spotlight-card rounded-3xl p-7">
+            <div class="font-mono-tech text-[10px] text-sky-300/80 mb-3">05 · ДЕТАЛИ</div>
+            <h3 class="text-xl font-semibold text-white mb-2">Диски, суппорты и оптика</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Термостойкое покрытие против тормозной пыли и антидождь для стекла, чтобы дорога оставалась видимой.</p>
+          </article>
+
+          <article class="glass spotlight-card rounded-3xl p-7">
+            <div class="font-mono-tech text-[10px] text-sky-300/80 mb-3">06 · ПРЕМИУМ</div>
+            <h3 class="text-xl font-semibold text-white mb-2">Подготовка Concours</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Полный цикл восстановления внешнего вида и документированный фотоотчёт для продажи или выставки.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- БАННЕР -->
+    <section class="relative py-24 px-6 border-t border-white/[0.05] overflow-hidden">
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_100%,rgba(20,72,130,0.34),transparent_58%)] pointer-events-none"></div>
+
+      <div class="max-w-[1100px] mx-auto relative glass rounded-3xl p-10 sm:p-16 text-center overflow-hidden">
+        <div class="crosshair -top-1 -left-1"></div>
+        <div class="crosshair -top-1 -right-1"></div>
+        <div class="crosshair -bottom-1 -left-1"></div>
+        <div class="crosshair -bottom-1 -right-1"></div>
+
+        <div class="flex flex-wrap justify-center gap-3 mb-6">
+          <span class="pill font-mono-tech"><span class="dot"></span>Гарантия по паспорту</span>
+          <span class="pill font-mono-tech"><span class="dot"></span>Страхование работ</span>
+        </div>
+
+        <h2 class="text-4xl sm:text-6xl font-semibold max-w-3xl mx-auto leading-[1.05] mb-6 text-white">
+          Защита кузова, которая <span class="text-[#8fb9e6]">сохраняет ценность автомобиля.</span>
+        </h2>
+
+        <p class="text-slate-400 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
+          Аккуратный ремонт ЛКП, сохранённый заводской лак и защитный слой, который держится годами — это вклад в стоимость вашего авто.
+        </p>
+      </div>
+    </section>
+
+    <!-- ЗАПИСЬ И ФУТЕР -->
+    <section id="booking" class="relative py-24 px-6 border-t border-white/[0.05]">
+      <div class="max-w-[1100px] mx-auto">
+        <div class="glass rounded-3xl p-8 sm:p-12">
+          <div class="max-w-2xl mb-8">
+            <div class="pill font-mono-tech mb-4">
+              <span class="dot"></span>
+              Свободные окна на этот месяц · 12 слотов
+            </div>
+            <h2 class="text-3xl sm:text-5xl font-semibold text-white">Записаться на осмотр и расчёт</h2>
+            <p class="text-slate-400 text-sm sm:text-base mt-3">
+              Оставьте контакты — мастер уточнит состояние кузова, назовёт точную стоимость и подберёт удобное время.
+            </p>
+          </div>
+
+          <form id="booking-form" class="grid md:grid-cols-12 gap-4 items-end">
+            <div class="md:col-span-4">
+              <label class="block font-mono-tech text-[10px] text-slate-400 mb-2">УСЛУГА</label>
+              <select required class="w-full bg-[#07101c] border border-white/15 rounded-xl px-4 py-3.5 text-sm text-white outline-none focus:border-sky-400">
+                <option value="">Выберите программу...</option>
+                <option value="ceramic">Керамика 10H и графен</option>
+                <option value="ppf">Полиуретановая плёнка PPF</option>
+                <option value="polish">Восстановительная полировка</option>
+                <option value="interior">Химчистка и защита салона</option>
+                <option value="concours">Подготовка Concours</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-4">
+              <label class="block font-mono-tech text-[10px] text-slate-400 mb-2">АВТОМОБИЛЬ</label>
+              <input
+                type="text"
+                required
+                placeholder="Например, Porsche 911 Turbo S"
+                class="w-full bg-[#07101c] border border-white/15 rounded-xl px-4 py-3.5 text-sm text-white placeholder:text-slate-600 outline-none focus:border-sky-400"
+              />
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block font-mono-tech text-[10px] text-slate-400 mb-2">ТЕЛЕФОН</label>
+              <input
+                type="tel"
+                required
+                placeholder="+7 (___) ___-__-__"
+                class="w-full bg-[#07101c] border border-white/15 rounded-xl px-4 py-3.5 text-sm text-white placeholder:text-slate-600 outline-none focus:border-sky-400"
+              />
+            </div>
+
+            <div class="md:col-span-2">
+              <button type="submit" class="btn-primary w-full justify-center !py-3.5">
+                Отправить ↗
+              </button>
+            </div>
+          </form>
+
+          <div id="form-success" class="hidden mt-6 p-4 rounded-2xl bg-sky-400/10 border border-sky-300/30 text-sky-100 text-sm">
+            Заявка принята. Мастер лаборатории свяжется с вами в течение 15 минут, уточнит детали и согласует время визита.
+          </div>
+        </div>
+
+        <footer class="mt-16 pt-8 border-t border-white/[0.07] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+          <div class="flex items-center gap-2">
+            <span class="text-sky-300">✦</span>
+            <span class="font-display tracking-[0.16em] text-slate-300">AETHER DETAIL LAB</span>
+          </div>
+          <div>© 2026 Aether Detail Lab. Премиальный детейлинг и защита кузова.</div>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <script>
+    // 1. WebGL волны
+    (function initShaderWaves() {
+      const canvas = document.getElementById('hero-canvas');
+      if (!canvas) return;
+      const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+      if (!gl) return;
+
+      const vsSource = `
+        attribute vec2 a_pos;
+        varying vec2 v_uv;
+        void main() {
+          v_uv = a_pos * 0.5 + 0.5;
+          gl_Position = vec4(a_pos, 0.0, 1.0);
+        }
+      `;
+
+      const fsSource = `
+        precision highp float;
+        varying vec2 v_uv;
+        uniform float u_time;
+        uniform vec2 u_mouse;
+        uniform vec2 u_res;
+
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          float a = hash(i);
+          float b = hash(i + vec2(1.0, 0.0));
+          float c = hash(i + vec2(0.0, 1.0));
+          float d = hash(i + vec2(1.0, 1.0));
+          return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+        }
+        float fbm(vec2 p) {
+          float v = 0.0;
+          float amp = 0.5;
+          for (int i = 0; i < 4; i++) {
+            v += amp * noise(p);
+            p *= 2.02;
+            amp *= 0.5;
+          }
+          return v;
+        }
+
+        void main() {
+          vec2 uv = v_uv;
+          vec2 aspect = vec2(u_res.x / max(u_res.y, 1.0), 1.0);
+          vec2 p = (uv - 0.5) * aspect * 2.2;
+          p += (u_mouse - 0.5) * 0.32;
+
+          vec2 wuv = vec2(p.x * 1.8, p.y * 2.6 + u_time * 0.14);
+          float w1 = fbm(wuv * 1.6 + vec2(u_time * 0.06, 0.0));
+          float w2 = fbm(wuv * 3.2 - vec2(0.0, u_time * 0.1));
+          float wave = (w1 * 0.65 + w2 * 0.35);
+
+          float ridge = smoothstep(0.33, 0.78, wave) * smoothstep(1.0, 0.14, uv.y);
+          float rim = pow(max(0.0, wave - 0.43), 2.7) * 2.1 * smoothstep(0.95, 0.25, uv.y);
+
+          vec3 obsidian = vec3(0.011, 0.018, 0.03);
+          vec3 sapphire = vec3(0.035, 0.14, 0.31);
+          vec3 ice = vec3(0.44, 0.75, 1.0);
+
+          float glowDist = length((uv - vec2(0.32, 0.38)) * vec2(aspect.x, 1.0));
+          float glow = exp(-glowDist * 2.5) * 0.32;
+
+          vec3 col = obsidian;
+          col += sapphire * ridge * 0.82;
+          col += ice * rim * 0.52;
+          col += vec3(0.04, 0.19, 0.38) * glow;
+
+          float vig = smoothstep(1.25, 0.25, length((uv - 0.5) * vec2(1.25, 1.15)));
+          col *= 0.45 + 0.55 * vig;
+          col += (hash(uv * u_res + u_time) - 0.5) * 0.015;
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+
+      try {
+        const program = gl.createProgram();
+        const compile = (type, src) => {
+          const s = gl.createShader(type);
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          return s;
+        };
+        gl.attachShader(program, compile(gl.VERTEX_SHADER, vsSource));
+        gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fsSource));
+        gl.linkProgram(program);
+        gl.useProgram(program);
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+        const posLoc = gl.getAttribLocation(program, 'a_pos');
+        gl.enableVertexAttribArray(posLoc);
+        gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+        const uTime = gl.getUniformLocation(program, 'u_time');
+        const uMouse = gl.getUniformLocation(program, 'u_mouse');
+        const uRes = gl.getUniformLocation(program, 'u_res');
+
+        let mx = 0.5, my = 0.5, tx = 0.5, ty = 0.5;
+        window.addEventListener('mousemove', (e) => {
+          tx = e.clientX / window.innerWidth;
+          ty = 1.0 - e.clientY / window.innerHeight;
+        });
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(window.innerWidth * dpr);
+          canvas.height = Math.floor(window.innerHeight * dpr);
+          gl.viewport(0, 0, canvas.width, canvas.height);
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        const start = performance.now();
+        function render(now) {
+          const t = (now - start) * 0.001;
+          mx += (tx - mx) * 0.05;
+          my += (ty - my) * 0.05;
+          gl.uniform1f(uTime, t);
+          gl.uniform2f(uMouse, mx, my);
+          gl.uniform2f(uRes, canvas.width, canvas.height);
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+          requestAnimationFrame(render);
+        }
+        requestAnimationFrame(render);
+      } catch (e) {
+        console.warn('WebGL fallback:', e);
+      }
+    })();
+
+    // 2. Курсор и спотлайт
+    (function initInteractive() {
+      const glow = document.getElementById('cursor-glow');
+      window.addEventListener('mousemove', (e) => {
+        if (glow) {
+          glow.style.left = e.clientX + 'px';
+          glow.style.top = e.clientY + 'px';
+        }
+      });
+
+      document.querySelectorAll('.spotlight-card').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+          card.style.setProperty('--my', `${e.clientY - r.top}px`);
+        });
+      });
+    })();
+
+    // 3. Слайдер До/После
+    (function initBeforeAfter() {
+      const container = document.getElementById('ba-container');
+      const after = document.getElementById('ba-after');
+      const handle = document.getElementById('ba-handle');
+      if (!container || !after || !handle) return;
+
+      let dragging = false;
+      function setPos(clientX) {
+        const rect = container.getBoundingClientRect();
+        let pct = ((clientX - rect.left) / rect.width) * 100;
+        pct = Math.max(4, Math.min(96, pct));
+        after.style.clipPath = `inset(0 0 0 ${pct}%)`;
+        handle.style.left = `${pct}%`;
+      }
+
+      container.addEventListener('pointerdown', (e) => { dragging = true; setPos(e.clientX); });
+      window.addEventListener('pointermove', (e) => { if (dragging) setPos(e.clientX); });
+      window.addEventListener('pointerup', () => { dragging = false; });
+    })();
+
+    // 4. Форма
+    (function initForm() {
+      const form = document.getElementById('booking-form');
+      const success = document.getElementById('form-success');
+      if (!form || !success) return;
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        success.classList.remove('hidden');
+        form.reset();
+      });
+    })();
+
+    // 5. Lenis + GSAP
+    (function initMotion() {
+      try {
+        if (typeof Lenis !== 'undefined') {
+          const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+          function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+          }
+          requestAnimationFrame(raf);
+        }
+      } catch (e) { console.warn('Lenis skipped:', e); }
+
+      try {
+        if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+          gsap.registerPlugin(ScrollTrigger);
+          document.querySelectorAll('section h2, .glass').forEach((el) => {
+            gsap.from(el, {
+              y: 30,
+              opacity: 0,
+              duration: 0.8,
+              ease: 'power3.out',
+              scrollTrigger: { trigger: el, start: 'top 90%', once: true }
+            });
+          });
+        }
+      } catch (e) { console.warn('GSAP skipped:', e); }
+    })();
+  </script>
+</body>
+</html>
